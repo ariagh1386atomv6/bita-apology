@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>ببخشید، بیتا 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&family=Gulzar&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#fff5f7;
+  --page2:#ffeef3;
+  --rose:#e75480;
+  --rose-dark:#c2185b;
+  --rose-deep:#a4133c;
+  --blush:#f8bbd0;
+  --blush-soft:#fde3ec;
+  --ink:#4a2530;
+  --ink-soft:#7a4a56;
+  --accent:#d6336c;
+  --card:rgba(255,252,253,.92);
+  --u:min(100vw/1440, 100vh/900);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--page);overflow-x:clip}
+body{
+  font-family:'Vazirmatn',system-ui,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+
+/* burst petals exploding out of the yes-button */
+.burst-petal{position:fixed;z-index:70;pointer-events:none;opacity:0;
+  animation-name:burstFly;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-fill-mode:forwards}
+@keyframes burstFly{
+  0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(.55)}
+  12%{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--tx)*.22),calc(var(--ty)*.22)) rotate(calc(var(--rot)*.3)) scale(1.2)}
+  100%{opacity:0;transform:translate(-50%,-50%) translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(.95)}
+}
+
+/* ---------- fixed stage ---------- */
+#stage{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  display:flex;align-items:center;justify-content:flex-end; /* RTL: flex-end = left */
+}
+#stageInner{
+  position:absolute;inset:0;
+}
+#vstage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%;display:block}
+#halo{
+  position:absolute;inset:6% 4%;
+  background:radial-gradient(closest-side, rgba(248,187,208,.55), rgba(248,187,208,.18) 60%, transparent 75%);
+  border-radius:50%;
+}
+#shadow{
+  position:absolute;z-index:2;left:50%;bottom:4%;
+  width:62%;height:5%;transform:translateX(-50%);
+  background:radial-gradient(closest-side, rgba(74,37,48,.20), rgba(74,37,48,.07) 55%, transparent);
+  border-radius:50%;
+}
+#halo,#shadow{display:none}
+
+/* ---------- petals overlay ---------- */
+#petals{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.2s ease}
+#petals.on{opacity:1}
+.petal{
+  position:absolute;top:-6vh;
+  width:16px;height:16px;
+  background:radial-gradient(circle at 35% 35%, #ffd3e2, var(--rose) 75%);
+  border-radius:80% 0 80% 0;
+  opacity:.85;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translate3d(0,-6vh,0) rotate(0deg)}
+  100%{transform:translate3d(var(--sway,40px),108vh,0) rotate(340deg)}
+}
+
+/* ---------- handwritten note ---------- */
+#note{
+  position:fixed;z-index:4;pointer-events:none;
+  font-family:'Gulzar',serif;font-size:34px;color:var(--accent);
+  line-height:1.2;white-space:nowrap;opacity:0;
+  transform:rotate(-4deg);
+  background:rgba(255,255,255,.78);
+  border-radius:14px;padding:2px 14px 4px;
+  box-shadow:0 4px 18px rgba(231,84,128,.14);
+}
+#note svg{position:absolute;overflow:visible}
+#note .arrow{stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- sections ---------- */
+main{position:relative;z-index:3}
+section{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+#s1{height:100vh;height:100dvh}
+#s2{height:130vh}
+#s3{height:130vh}
+#s4{height:130vh}
+#s5{height:170vh}
+
+.step{
+  position:absolute;top:64px;inset-inline-start:56px;
+  font-size:22px;font-weight:500;color:var(--accent);letter-spacing:.02em;
+}
+.copy{
+  position:absolute;bottom:290px;inset-inline-start:48px;
+  font-size:21px;line-height:1.9;color:var(--ink);max-width:400px;font-weight:400;
+  text-shadow:0 0 5px rgba(255,255,255,.95),0 0 12px rgba(255,247,248,.98),0 1px 4px rgba(255,245,247,.85);
+}
+.head{
+  position:absolute;bottom:110px;inset-inline-start:44px;
+  font-family:'Gulzar',serif;font-weight:400;
+  font-size:104px;line-height:1.15;color:var(--ink);
+  white-space:nowrap;
+  text-shadow:0 0 5px rgba(255,255,255,.95),0 0 14px rgba(255,247,248,.98),0 0 26px rgba(255,243,246,.85),0 2px 6px rgba(255,245,247,.8);
+}
+.head .line{display:block;overflow:hidden;padding:.7em 0 .55em;margin:-.7em 0 -.55em}
+.head .line>span{display:inline-block;will-change:transform}
+
+/* reveals */
+.fade,.head .line>span{opacity:0;transform:translateY(105%)}
+.fade{transform:translateY(18px)}
+.in .fade,.in .head .line>span{opacity:1;transform:none;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s ease-out}
+.d1{transition-delay:.08s!important}.d2{transition-delay:.16s!important}.d3{transition-delay:.24s!important}
+
+/* ---------- frosted veil (behind centered card) ---------- */
+#veil{
+  position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;
+  transition:opacity .7s ease;
+  background:rgba(255,240,244,.55);
+  backdrop-filter:blur(18px) saturate(1.15);
+  -webkit-backdrop-filter:blur(18px) saturate(1.15);
+}
+#veil.on{opacity:1}
+
+/* ---------- product card (centers on screen when shown) ---------- */
+.card{
+  position:fixed;left:50%;top:50%;
+  width:min(500px, calc(100vw - 28px));
+  max-height:84vh;overflow:hidden;
+  padding:36px 36px 30px;border-radius:24px;
+  background:var(--card);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 24px 60px -30px rgba(74,37,48,.30);
+  opacity:0;pointer-events:none;z-index:40;
+  transform:translate(-50%,-44%) scale(.96);
+  transition:opacity .5s ease-out, transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.card.show{
+  opacity:1;pointer-events:auto;
+  transform:translate(-50%,-50%) scale(1);
+  animation:cardGlow 2.4s ease-in-out .5s infinite;
+}
+.card.show::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.85) 46%,transparent 60%);
+  background-size:250% 100%;background-position:160% 0;
+  animation:sheen 2.8s ease-in-out .4s infinite;
+}
+@keyframes cardGlow{
+  0%,100%{box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 24px 60px -30px rgba(74,37,48,.30), 0 0 0 0 rgba(231,84,128,.45)}
+  50%{box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 24px 60px -30px rgba(74,37,48,.30), 0 0 0 16px rgba(231,84,128,0)}
+}
+@keyframes sheen{to{background-position:-120% 0}}
+
+/* ---------- rope-boy chase rig ---------- */
+#chase{position:fixed;inset:0;z-index:60;pointer-events:none}
+#ropeSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ropePath{fill:none;stroke:#e75480;stroke-width:5.5;stroke-linecap:round;transition:opacity .4s}
+#ropeBoy{
+  position:absolute;left:0;top:0;width:78px;height:104px;opacity:0;
+  transition:opacity .35s ease, transform .6s cubic-bezier(.3,.9,.3,1.05);
+  will-change:transform;
+}
+#ropeBoy.on{opacity:1}
+#ropeBoy svg{width:100%;height:100%;overflow:visible}
+#ropeBoy .mirror{transform-box:fill-box;transform-origin:center}
+#ropeBoy.flip .mirror{transform:scaleX(-1)}
+#ropeBoy .anim{transform-box:fill-box;transform-origin:50% 90%}
+#ropeBoy .bface{display:none}
+#ropeBoy[data-face="f1"] [data-f="f1"],#ropeBoy[data-face="f2"] [data-f="f2"],
+#ropeBoy[data-face="f3"] [data-f="f3"],#ropeBoy[data-face="f4"] [data-f="f4"],
+#ropeBoy[data-face="f5"] [data-f="f5"]{display:block}
+#ropeBoy.pull .anim{animation:pullLean .55s cubic-bezier(.3,.8,.4,1)}
+@keyframes pullLean{0%{transform:rotate(0)}45%{transform:rotate(-13deg)}100%{transform:rotate(0)}}
+#ropeBoy.pushing .anim{animation:pushShove .7s ease-in-out infinite}
+@keyframes pushShove{0%,100%{transform:translateX(0) rotate(6deg)}50%{transform:translateX(-8px) rotate(10deg)}}
+#ropeBoy.cheer .anim{animation:cheer .6s ease-in-out 3}
+@keyframes cheer{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+.btn-no.free{
+  position:fixed;left:0;top:0;margin:0;
+  pointer-events:auto;cursor:grab;user-select:none;-webkit-user-select:none;
+  background:#fff;font-weight:700;
+  box-shadow:0 10px 30px -12px rgba(74,37,48,.45);
+  transition:transform .6s cubic-bezier(.3,.9,.3,1.05);
+  will-change:transform;
+}
+.card h3{font-family:'Gulzar',serif;font-size:52px;line-height:1.2;margin-bottom:10px;color:var(--ink)}
+.card p{font-size:19px;line-height:1.9;margin-bottom:18px;color:var(--ink)}
+.tags{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.tag{
+  font-size:15px;color:var(--accent);background:rgba(214,51,108,.10);
+  border-radius:999px;padding:5px 16px;font-weight:500;
+}
+.card-row{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  border-top:1px solid rgba(74,37,48,.12);padding-top:22px;
+}
+.card-q{font-family:'Gulzar',serif;font-size:30px;color:var(--rose-deep)}
+.card-btns{display:flex;gap:10px;position:relative}
+.btn-yes{
+  font-family:'Vazirmatn';font-weight:800;font-size:15px;color:#fff;
+  background:var(--accent);border:none;border-radius:999px;padding:13px 26px;
+  cursor:pointer;min-height:44px;transition:transform .25s,background .3s;
+}
+.btn-yes:hover{background:var(--rose-dark);transform:scale(1.05)}
+.btn-no{
+  font-family:'Vazirmatn';font-weight:500;font-size:15px;color:var(--ink-soft);
+  background:transparent;border:1.5px solid rgba(74,37,48,.25);border-radius:999px;
+  padding:13px 22px;cursor:pointer;min-height:44px;
+  transition:transform .25s ease;
+}
+#yesMsg{
+  display:none;margin-top:16px;font-size:18px;line-height:1.8;color:var(--rose-deep);
+  font-weight:700;text-align:center;
+}
+#yesMsg.show{display:block;animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px), (orientation:portrait){
+  :root{--u:100vw/820}
+  nav{height:60px;padding:0 18px}
+  .logo{font-size:22px}
+  .nav-links{display:none}
+  #stage{align-items:flex-start;justify-content:center}
+  #vstage{object-position:50% 50%}
+  .step{top:36px;inset-inline-start:20px;font-size:15px}
+  .head{inset-inline-start:18px;inset-inline-end:18px;bottom:5vh;font-size:min(11vw,54px);white-space:normal}
+  .copy{inset-inline-start:20px;inset-inline-end:20px;bottom:calc(5vh + 1.9*min(11vw,54px) + 10px);font-size:15px;max-width:none}
+  #note{font-size:24px}
+  .card{width:calc(100vw - 24px);padding:22px 20px 18px;border-radius:18px;max-height:86vh}
+  .card h3{font-size:32px;margin-bottom:6px}
+  .card p{font-size:14px;margin-bottom:12px}
+  .tags{gap:8px;margin-bottom:12px}
+  .tag{font-size:12px;padding:3px 12px}
+  .card-row{padding-top:14px}
+  .card-q{font-size:22px}
+  .btn-yes,.btn-no{font-size:13px;padding:10px 18px;min-height:38px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fade,.head .line>span{opacity:1;transform:none;transition:none}
+  .card{transition:none}
+  .card.show,.card.show::before{animation:none}
+  #ropeBoy.pull .anim,#ropeBoy.pushing .anim,#ropeBoy.cheer .anim{animation:none}
+  .petal{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== FIXED STAGE : scroll-scrubbed video ======== -->
+<div id="stage">
+  <div id="stageInner">
+    <div id="halo"></div>
+    <video id="vstage" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div id="shadow"></div>
+  </div>
+</div>
+
+<!-- petals overlay -->
+<div id="petals"></div>
+
+<!-- rope-boy chase rig (escapes across whole page) -->
+<div id="chase" aria-hidden="true">
+  <svg id="ropeSvg"><path id="ropePath" d=""/></svg>
+  <div id="ropeBoy" data-face="f1">
+    <svg viewBox="0 0 78 104">
+      <g class="mirror">
+        <g class="anim">
+          <!-- legs running -->
+          <path d="M 36 66 L 26 96" stroke="#7f9bc4" stroke-width="11" stroke-linecap="round"/>
+          <path d="M 46 66 L 58 94" stroke="#6d89b3" stroke-width="11" stroke-linecap="round"/>
+          <!-- sneakers -->
+          <ellipse cx="23" cy="99" rx="11" ry="6" fill="#fff" stroke="#d9dee8" stroke-width="2"/>
+          <ellipse cx="61" cy="97" rx="11" ry="6" fill="#fff" stroke="#d9dee8" stroke-width="2"/>
+          <!-- body: hoodie -->
+          <path d="M 30 40 Q 20 50 22 68 L 58 68 Q 60 50 50 40 Q 40 33 30 40 Z" fill="#8ec5e8"/>
+          <!-- arms pulled back holding rope -->
+          <path d="M 30 48 Q 16 46 8 54" stroke="#8ec5e8" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M 30 48 Q 16 46 8 54" stroke="#ffd9bd" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M 32 58 Q 18 60 10 66" stroke="#8ec5e8" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M 32 58 Q 18 60 10 66" stroke="#ffd9bd" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <!-- head -->
+          <circle cx="42" cy="24" r="16" fill="#ffd9bd"/>
+          <!-- short hair -->
+          <path d="M 26 26 Q 25 6 42 5 Q 59 6 58 26 Q 56 16 50 13 Q 42 17 34 13 Q 28 16 26 26 Z" fill="#4a3328"/>
+          <path d="M 48 9 q 7 -4 10 3" stroke="#4a3328" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <!-- ===== FUNNY FACES ===== -->
+          <!-- f1: determined pout -->
+          <g class="bface" data-f="f1">
+            <path d="M 34 20 q 4 -3 8 0" stroke="#4a2530" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M 46 20 q 4 -3 8 0" stroke="#4a2530" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <circle cx="37" cy="25" r="2.4" fill="#4a2530"/>
+            <circle cx="51" cy="25" r="2.4" fill="#4a2530"/>
+            <path d="M 38 34 q 6 -4 12 0" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- f2: gritting effort -->
+          <g class="bface" data-f="f2">
+            <path d="M 33 18 l 8 3" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M 59 18 l -8 3" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M 34 27 q 4 3 8 0" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M 46 27 q 4 3 8 0" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M 37 34 q 6 5 12 0 q -6 3 -12 0 Z" fill="#4a2530"/>
+          </g>
+          <!-- f3: shocked open mouth -->
+          <g class="bface" data-f="f3">
+            <circle cx="37" cy="24" r="3.4" fill="#4a2530"/>
+            <circle cx="51" cy="24" r="3.4" fill="#4a2530"/>
+            <ellipse cx="44" cy="34" rx="5" ry="6" fill="#4a2530"/>
+            <path d="M 32 16 q 5 -4 9 -1" stroke="#4a2530" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M 49 15 q 4 -3 9 1" stroke="#4a2530" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- f4: cheeky tongue out -->
+          <g class="bface" data-f="f4">
+            <path d="M 34 22 q 4 -4 8 0" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <circle cx="51" cy="24" r="2.6" fill="#4a2530"/>
+            <path d="M 38 33 q 6 5 12 0" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M 42 35 q 3 7 7 3 q -2 -5 -7 -3 Z" fill="#e57373"/>
+          </g>
+          <!-- f5: proud wink -->
+          <g class="bface" data-f="f5">
+            <path d="M 34 24 q 4 -5 8 0" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <circle cx="51" cy="24" r="2.6" fill="#4a2530"/>
+            <path d="M 38 33 q 6 6 12 0" stroke="#4a2530" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="33" cy="30" rx="4" ry="2.5" fill="#f8a5c2" opacity=".9"/>
+            <ellipse cx="55" cy="30" rx="4" ry="2.5" fill="#f8a5c2" opacity=".9"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<!-- ======== SECTIONS ======== -->
+<main>
+  <!-- frosted glass veil (above page content, below centered card) -->
+  <div id="veil"></div>
+  <!-- handwritten note (blurred away with the page when veil is on) -->
+  <div id="note"><span id="noteText"></span>
+    <svg width="62" height="40" viewBox="0 0 62 40" style="left:-70px;bottom:-16px">
+      <path class="arrow" d="M60 4 C 44 6, 32 30, 6 30 M16 22 L5 30 L15 37"/>
+    </svg>
+  </div>
+  <section id="s1"><div class="pin">
+    <p class="copy fade d2">این دسته‌گل رو<br>خودم برات ساختم.</p>
+    <h1 class="head"><span class="line"><span>ببخشید، بیتا</span></span></h1>
+  </div></section>
+
+  <section id="s2"><div class="pin">
+    <p class="step fade d1">۰۱</p>
+    <h2 class="head"><span class="line"><span>رز صورتی</span></span></h2>
+  </div></section>
+
+  <section id="s3"><div class="pin">
+    <p class="step fade d1">۰۲</p>
+    <h2 class="head"><span class="line"><span>گره محکم</span></span></h2>
+  </div></section>
+
+  <section id="s4"><div class="pin">
+    <p class="step fade d1">۰۳</p>
+    <h2 class="head"><span class="line"><span>زود می‌رسم دیگه</span></span></h2>
+  </div></section>
+
+  <section id="s5"><div class="pin"></div></section>
+
+  <!-- apology card: centers on screen above the veil -->
+  <div class="card" id="card">
+    <div class="card-row">
+      <span class="card-q">می‌بخشی؟</span>
+      <div class="card-btns">
+        <button class="btn-yes" id="btnYes">آره، می‌بخشم</button>
+        <button class="btn-no" id="btnNo">نه</button>
+      </div>
+    </div>
+    <p id="yesMsg">آخیش… نفس راحت! دمت گرم بیتا 🌸💐</p>
+  </div>
+</main>
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const ease=t=>t*t*(3-2*t); // smoothstep
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- petals overlay ---------- */
+  const petalsBox=$('#petals');
+  const PETALS=26;
+  const petalEls=[];
+  for(let i=0;i<PETALS;i++){
+    const d=document.createElement('div');
+    d.className='petal';
+    const size=10+Math.random()*12;
+    d.style.width=size+'px'; d.style.height=size+'px';
+    d.style.left=(Math.random()*100)+'vw';
+    d.style.setProperty('--sway',(Math.random()*120-60)+'px');
+    d.style.animationDuration=(6+Math.random()*7)+'s';
+    d.style.animationDelay=(-Math.random()*12)+'s';
+    petalsBox.appendChild(d);
+    petalEls.push(d);
+  }
+
+  /* ---------- scroll -> time ---------- */
+  const MAP=[[0,0],[1.0,0.12],[2.3,0.45],[3.6,0.82],[4.9,1.0]];
+  function mapTime(v){
+    if(v<=MAP[0][0])return MAP[0][1];
+    for(let i=1;i<MAP.length;i++){
+      if(v<=MAP[i][0]){
+        const [v0,t0]=MAP[i-1],[v1,t1]=MAP[i];
+        return lerp(t0,t1,(v-v0)/(v1-v0));
+      }
+    }
+    return 1;
+  }
+
+  /* ---------- scene update : video scrub ---------- */
+  const vstage=$('#vstage');
+  const mqMobile=matchMedia('(max-width:900px), (orientation:portrait)');
+  let vidUrl=null;
+  function applyVideoSrc(){
+    const src = mqMobile.matches ? 'videos/bouquet-mobile.mp4' : 'videos/bouquet-desktop.mp4';
+    if(vstage.dataset.src===src) return;
+    vstage.dataset.src=src;
+    if(vidUrl){ try{URL.revokeObjectURL(vidUrl);}catch(e){} vidUrl=null; }
+    vstage.removeAttribute('src');
+    if(location.protocol==='file:'){
+      // local file: seeks are already instant, no buffering needed
+      vstage.src=src; vstage.load(); return;
+    }
+    // pull the whole file into memory once — every later seek is local,
+    // so scrolling never triggers a reload/re-download from byte 0
+    fetch(src).then(r=>{ if(!r.ok) throw 0; return r.blob(); }).then(b=>{
+      if(vstage.dataset.src!==src) return;          // a newer swap won
+      vidUrl=URL.createObjectURL(b);
+      vstage.src=vidUrl;
+      vstage.load();
+    }).catch(()=>{
+      if(vstage.dataset.src!==src) return;
+      vstage.src=src;                               // fallback (e.g. file:// where fetch is blocked)
+      vstage.load();
+    });
+  }
+  applyVideoSrc();
+  if(mqMobile.addEventListener) mqMobile.addEventListener('change',applyVideoSrc);
+  else if(mqMobile.addListener) mqMobile.addListener(applyVideoSrc);
+  // scroll drives the video — never let it play on its own
+  vstage.addEventListener('play',()=>{ try{ vstage.pause(); }catch(e){} });
+
+  function updateScene(t){
+    // site-wide falling petals near the end of the story
+    petalsBox.classList.toggle('on', t>0.86);
+    // scrub the bouquet video with the smoothed story time
+    const dur=vstage.duration;
+    if(dur && isFinite(dur)){
+      const target=t*(dur-0.04);
+      if(!vstage.seeking && Math.abs(vstage.currentTime-target)>0.045){
+        try{ vstage.currentTime=target; }catch(e){}
+      }
+    }
+  }
+
+  /* ---------- handwritten notes ---------- */
+  const note=$('#note'), noteText=$('#noteText');
+  const NOTES=[
+    [0.01,0.11,'کاغذ پیچیدن'],
+    [0.13,0.43,'رز صورتی'],
+    [0.46,0.57,'ژیپسوفیلا و برگ'],
+    [0.59,0.71,'روبان صورتی'],
+    [0.73,0.81,'کارت ببخشید'],
+    [0.83,1.01,'برای تو، بیتا'],
+  ];
+  let curNote=-1;
+  function updateNote(t){
+    let idx=-1;
+    for(let i=0;i<NOTES.length;i++){ if(t>=NOTES[i][0]&&t<=NOTES[i][1]){idx=i;break;} }
+    if(idx!==curNote){
+      curNote=idx;
+      if(idx>=0){ noteText.textContent=NOTES[idx][2]; positionNote(); }
+    }
+    if(idx<0){ note.style.opacity=0; return; }
+    const [a,b]=NOTES[idx];
+    const op=clamp(Math.min((t-a+0.02)/0.04,(b-t)/0.03),0,1);
+    note.style.opacity=op.toFixed(3);
+  }
+  function positionNote(){
+    const W=innerWidth,H=innerHeight;
+    const mobile = W<=900 || H>W;
+    const nw=note.offsetWidth, nh=note.offsetHeight;
+    // fullscreen video: subject sits centre-left, text column on the right
+    let left, top;
+    if(mobile){
+      left=clamp(W*0.5-nw/2,12,W-nw-16);
+      top=Math.max(64, H*0.10-nh-10);
+    }else{
+      // note floats to the RIGHT of the bouquet, arrow curling left toward it
+      left=clamp(W*0.65, 12, W-nw-12);
+      top=clamp(H*0.40-1.2*nh, 110, H-nh-140);
+    }
+    note.style.left=left+'px';
+    note.style.top=top+'px';
+  }
+
+  /* ---------- card show + frosted veil ---------- */
+  const card=$('#card'), veil=$('#veil');
+  let cardOn=false;
+  function updateCard(v){
+    const on = v>=4.9;
+    if(on!==cardOn){
+      cardOn=on;
+      card.classList.toggle('show', on);
+      veil.classList.toggle('on', on);
+      $('#chase').style.visibility = on ? 'visible' : 'hidden';
+    }
+  }
+
+  /* ---------- reveals ---------- */
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:0.35});
+  document.querySelectorAll('.pin').forEach(p=>io.observe(p));
+
+  /* ---------- main loop ---------- */
+  let lenis=null;
+  if(!reduced && window.Lenis){
+    lenis=new Lenis({duration:1.4,wheelMultiplier:.9,smoothWheel:true,
+      easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});
+  }
+
+  let t=0,last=performance.now();
+  function frame(now){
+    const dt=Math.min(0.1,(now-last)/1000); last=now;
+    const v=scrollY/innerHeight;
+    const target=mapTime(v);
+    if(reduced){ t=target; }
+    else{
+      const step=(target-t)*(1-Math.exp(-9*dt));
+      t+=clamp(step,-4*dt,4*dt);
+      if(Math.abs(target-t)<0.01) t+=(target-t)*Math.min(1,12*dt);
+    }
+    updateCard(v);
+    updateScene(t);
+    updateNote(t);
+    drawRope();
+    if(lenis) lenis.raf(now);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- yes / no + rope-boy chase ---------- */
+  const btnYes=$('#btnYes'),btnNo=$('#btnNo'),yesMsg=$('#yesMsg');
+  const chase=$('#chase'),ropeBoy=$('#ropeBoy'),ropePath=$('#ropePath');
+  const cardBtns=document.querySelector('.card-btns');
+  let noCount=0, fleeStarted=false, pushed=false, done=false, lastDodge=0, jumpTimer=0;
+  const noTexts=['نه','مطمئنی؟','فکر کن!','بیتااا','نمی‌تونی 😝','آره بگو دیگه'];
+  const boyFaces=['f1','f2','f3','f4','f5'];
+
+  btnYes.addEventListener('click',()=>{
+    if(done) return;
+    done=true;
+    yesMsg.classList.add('show');
+    btnNo.style.display='none';
+    ropeBoy.classList.remove('on');
+    ropePath.style.opacity=0;
+    burstHearts();
+  });
+
+  function setBoyFace(i){ ropeBoy.dataset.face=boyFaces[i%boyFaces.length]; }
+
+  function startFlee(){
+    if(fleeStarted) return;
+    fleeStarted=true;
+    const r=btnNo.getBoundingClientRect();
+    chase.appendChild(btnNo);           // move button into the fixed full-page rig
+    btnNo.classList.add('free');
+    btnNo.style.transition='none';
+    btnNo.style.transform=`translate(${r.left}px,${r.top}px)`;
+    ropeBoy.style.transition='none';
+    placeBoy(r, 1);                     // boy pops in beside the button, no slide-from-corner
+    void btnNo.offsetWidth;
+    btnNo.style.transition='';
+    ropeBoy.style.transition='';
+    ropeBoy.classList.add('on');
+    setBoyFace(0);
+  }
+
+  function placeBoy(btnRect, side){
+    const W=innerWidth,H=innerHeight, bw=78, bh=104;
+    const rEdge = (btnRect.right!=null) ? btnRect.right : btnRect.left+btnRect.width;
+    let bx = side<0 ? btnRect.left-bw-14 : rEdge+14;
+    let by = btnRect.top + btnRect.height/2 - bh*0.58;
+    bx=clamp(bx,8,W-bw-8); by=clamp(by,8,H-bh-8);
+    ropeBoy.classList.toggle('flip', side<0);
+    ropeBoy.style.transform=`translate(${bx}px,${by}px)`;
+  }
+
+  function jumpRandom(){
+    const W=innerWidth,H=innerHeight;
+    const r0=btnNo.getBoundingClientRect();
+    const s=Math.min(1.06+noCount*0.045, 1.28);   // grows a bit bigger each flee
+    const yr=btnYes.getBoundingClientRect();
+    let x=16,y=24;
+    for(let i=0;i<14;i++){
+      x=16+Math.random()*Math.max(1,W-r0.width-32);
+      y=24+Math.random()*Math.max(1,H-r0.height-48);
+      const overlap=!(x+r0.width<yr.left-10||x>yr.right+10||y+r0.height<yr.top-10||y>yr.bottom+10);
+      if(!overlap) break;
+    }
+    const side=Math.random()<.5?-1:1;
+    // boy sprints to the new spot FIRST …
+    placeBoy({left:x,top:y,width:r0.width,height:r0.height}, side);
+    ropeBoy.classList.remove('pull'); void ropeBoy.offsetWidth; ropeBoy.classList.add('pull');
+    // … then his rope drags the button along behind him
+    clearTimeout(jumpTimer);
+    jumpTimer=setTimeout(()=>{
+      if(pushed||done) return;
+      btnNo.style.transform=`translate(${x}px,${y}px) scale(${s})`;
+    },240);
+  }
+
+  function dodge(){
+    if(done||pushed||!cardOn) return;
+    const now=performance.now();
+    if(now-lastDodge<380) return;
+    lastDodge=now;
+    if(!fleeStarted) startFlee();
+    noCount++;
+    if(noCount>=noTexts.length-1){
+      btnNo.textContent=noTexts[noTexts.length-1];
+      pushBehind();
+      return;
+    }
+    btnNo.textContent=noTexts[noCount];
+    setBoyFace(Math.min(noCount,4));
+    jumpRandom();
+  }
+
+  /* boy gently & funnily shoves the button behind «آره، می‌بخشم» */
+  function pushBehind(){
+    pushed=true;
+    setBoyFace(1);                       // gritting effort face
+    ropeBoy.classList.add('pushing');
+    const yr=btnYes.getBoundingClientRect();
+    btnNo.style.transform=`translate(${yr.left}px,${yr.top}px) scale(1)`;
+    placeBoy(yr, -1);                    // boy on the left, shoving right
+    setTimeout(finishPush, 720);
+  }
+
+  function finishPush(){
+    const yr=btnYes.getBoundingClientRect();
+    const cr=cardBtns.getBoundingClientRect();
+    btnNo.style.transition='none';
+    cardBtns.insertBefore(btnNo, btnYes); // park behind the yes button
+    btnNo.classList.remove('free');
+    btnNo.style.position='absolute';
+    btnNo.style.left=(yr.left-cr.left-8)+'px';
+    btnNo.style.top=(yr.top-cr.top-5)+'px';
+    btnNo.style.width=(yr.width+16)+'px';
+    btnNo.style.height=(yr.height+10)+'px';
+    btnNo.style.padding='0';
+    btnNo.style.margin='0';
+    btnNo.style.transform='rotate(-5deg)';
+    btnNo.style.pointerEvents='none';
+    btnNo.style.zIndex='0';
+    void btnNo.offsetWidth;
+    btnNo.style.transition='';
+    btnYes.style.position='relative';
+    btnYes.style.zIndex='1';
+    ropePath.style.opacity=0;
+    ropeBoy.classList.remove('pull','pushing');
+    setBoyFace(4);                       // proud wink: "fixed it!"
+  }
+
+  /* desktop: mouse coming NEAR the button makes it flee */
+  const isCoarse=matchMedia('(pointer:coarse)').matches;
+  btnNo.addEventListener('touchstart',e=>{ e.preventDefault(); dodge(); },{passive:false});
+  btnNo.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); dodge(); });
+  addEventListener('mousemove',e=>{
+    if(done||pushed||!cardOn||isCoarse) return;
+    const r=btnNo.getBoundingClientRect();
+    const dx=Math.max(r.left-e.clientX,0,e.clientX-r.right);
+    const dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom);
+    if(Math.hypot(dx,dy)<64) dodge();
+  });
+
+  /* rope stays glued between the boy's hands and the button */
+  function drawRope(){
+    if(!fleeStarted||done) return;
+    const b=btnNo.getBoundingClientRect(), k=ropeBoy.getBoundingClientRect();
+    if(!b.width||!k.width) return;
+    const boyRight=(k.left+k.width/2)>(b.left+b.width/2);
+    const hx=boyRight ? k.left+k.width*0.10 : k.left+k.width*0.90;
+    const hy=k.top+k.height*0.56;
+    const ax=boyRight ? b.right : b.left;
+    const ay=b.top+b.height/2;
+    const sag=Math.min(48, Math.hypot(ax-hx,ay-hy)*0.10+12);
+    const mx=(hx+ax)/2, my=(hy+ay)/2+sag;
+    ropePath.setAttribute('d',`M${hx.toFixed(1)},${hy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`);
+  }
+
+  function burstHearts(){
+    const r=btnYes.getBoundingClientRect();
+    const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    const emojis=['🌸','🌸','🌸','🌸','🌺','🌸','🌷','🌸','🌸','🏵️'];
+    for(let i=0;i<56;i++){
+      const h=document.createElement('div');
+      h.className='burst-petal';
+      h.textContent=emojis[i%emojis.length];
+      h.style.fontSize=(13+Math.random()*22)+'px';
+      h.style.left=cx+'px';
+      h.style.top=cy+'px';
+      const ang=Math.random()*Math.PI*2;
+      const dist=110+Math.random()*Math.min(innerWidth,innerHeight)*0.62+Math.random()*240;
+      h.style.setProperty('--tx',(Math.cos(ang)*dist).toFixed(0)+'px');
+      h.style.setProperty('--ty',(Math.sin(ang)*dist*0.78+150).toFixed(0)+'px');
+      h.style.setProperty('--rot',((Math.random()*720)-360).toFixed(0)+'deg');
+      h.style.animationDuration=(1.5+Math.random()*1.7)+'s';
+      h.style.animationDelay=(Math.random()*0.3)+'s';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),4000);
+    }
+  }
+
+  addEventListener('resize',()=>{ if(curNote>=0) positionNote(); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(curNote>=0) positionNote(); });
+})();
+</script>
+</body>
+</html>
